@@ -50,6 +50,7 @@ export function DepartmentSyncView({
   const [isConverting, setIsConverting] = useState(false);
   const [convertedRows, setConvertedRows] = useState<JournalRow[] | null>(null);
   const [convertedFormatLabel, setConvertedFormatLabel] = useState<string>('');
+  const [csvDownloadConfirmed, setCsvDownloadConfirmed] = useState(false);
 
   const [isSendingApi, setIsSendingApi] = useState(false);
   const [apiLogs, setApiLogs] = useState<string[]>([]);
@@ -76,6 +77,7 @@ export function DepartmentSyncView({
       setSelectedIds(projects.map((p) => p.id));
     }
     setConvertedRows(null);
+    setCsvDownloadConfirmed(false);
   };
 
   const toggleRow = (id: string) => {
@@ -83,12 +85,14 @@ export function DepartmentSyncView({
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
     setConvertedRows(null);
+    setCsvDownloadConfirmed(false);
   };
 
   const handleConvertCsv = () => {
     if (selectedProjects.length === 0 || isConverting) return;
     setIsConverting(true);
     setConvertedRows(null);
+    setCsvDownloadConfirmed(false);
 
     const targetLabel =
       accountingFormat === 'yayoi'
@@ -137,6 +141,7 @@ export function DepartmentSyncView({
     onResetProjects();
     setSelectedIds(['gt-041', 'gt-042', 'rt-108']);
     setConvertedRows(null);
+    setCsvDownloadConfirmed(false);
     setApiLogs([]);
   };
 
@@ -337,6 +342,7 @@ export function DepartmentSyncView({
                     onChange={(e) => {
                       setAccountingFormat(e.target.value as AccountingFormat);
                       setConvertedRows(null);
+                      setCsvDownloadConfirmed(false);
                     }}
                     className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#1E293B] focus:border-[#14532D] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20"
                   >
@@ -370,15 +376,34 @@ export function DepartmentSyncView({
 
               {convertedRows && (
                 <div className="space-y-3">
-                  <div className="flex flex-col gap-1 rounded-md border border-[#BBF7D0] bg-[#ECFDF5] px-4 py-3 text-sm text-[#166534] sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-2 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0" />
-                      <span>変換完了（Excelでの手作業加工不要）</span>
+                  <div className="flex flex-col gap-3 rounded-md border border-[#BBF7D0] bg-[#ECFDF5] px-4 py-3 text-sm text-[#166534] sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2 font-semibold">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <span>変換完了（Excelでの手作業加工不要）</span>
+                      </div>
+                      <p className="text-xs text-[#166534]">
+                        出力形式：{convertedFormatLabel} · {convertedRows.length}仕訳
+                      </p>
                     </div>
-                    <span className="text-xs text-[#166534]">
-                      出力形式：{convertedFormatLabel} · {convertedRows.length}仕訳
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCsvDownloadConfirmed(true)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#14532D] bg-white px-3.5 py-2 text-xs font-semibold text-[#14532D] transition-colors hover:bg-[#14532D] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      取込用CSVをダウンロード（デモ）
+                    </button>
                   </div>
+
+                  {csvDownloadConfirmed && (
+                    <div className="flex items-center gap-2 rounded-md border border-[#86EFAC] bg-[#F0FDF4] px-4 py-2.5 text-xs font-medium text-[#166534]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      <span>
+                        出力イメージ確認済（本番環境ではこのまま会計／給与ソフトへ取り込めるCSVがダウンロードされます）
+                      </span>
+                    </div>
+                  )}
 
                   <div className="overflow-x-auto rounded-md border border-[#E2E8F0]">
                     <table className="w-full min-w-[840px] border-collapse text-xs">

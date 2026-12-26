@@ -583,7 +583,7 @@ export function InvoiceMatchingView() {
                         className="inline-flex items-center justify-center gap-2 rounded-md bg-[#14532D] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1B5E3A] disabled:bg-[#94A3B8] whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Send className="h-4 w-4" />
-                        差異の理由メモを入力して担当者へ確認依頼（擬似）
+                        担当者へ確認依頼を送信
                       </button>
                     </div>
                   </>

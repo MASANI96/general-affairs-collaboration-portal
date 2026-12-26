@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { X, FileText, Printer } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, FileText, Printer, Info } from 'lucide-react';
 import { DepartmentProject } from '../types';
 import { COMPANY_INFO } from '../data/mockData';
 import { calcTax10, formatNumber, formatYen } from '../utils/format';
@@ -10,6 +10,12 @@ interface InvoicePreviewModalProps {
 }
 
 export function InvoicePreviewModal({ project, onClose }: InvoicePreviewModalProps) {
+  const [showPrintNotice, setShowPrintNotice] = useState(false);
+
+  useEffect(() => {
+    setShowPrintNotice(false);
+  }, [project]);
+
   useEffect(() => {
     if (!project) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,7 +62,7 @@ export function InvoicePreviewModal({ project, onClose }: InvoicePreviewModalPro
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => setShowPrintNotice(true)}
               className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#1E293B] transition-colors hover:bg-[#F7F9F8] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5 text-[#64748B]" />
@@ -72,6 +78,24 @@ export function InvoicePreviewModal({ project, onClose }: InvoicePreviewModalPro
             </button>
           </div>
         </div>
+
+        {/* Subtle Demo Print Notice */}
+        {showPrintNotice && (
+          <div className="flex items-center justify-between gap-3 border-b border-[#C6E6D3] bg-[#E8F5EE] px-5 py-2 text-xs text-[#14532D]">
+            <div className="flex items-center gap-2">
+              <Info className="h-3.5 w-3.5 shrink-0" />
+              <span>デモモードのため実際の印刷・PDF保存は行いません</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPrintNotice(false)}
+              aria-label="案内を閉じる"
+              className="text-[#14532D]/70 hover:text-[#14532D] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Scrollable Paper Area */}
         <div className="overflow-y-auto p-4 sm:p-6">
@@ -127,14 +151,16 @@ export function InvoicePreviewModal({ project, onClose }: InvoicePreviewModalPro
                   </div>
                   {/* Square Hanko-style border frame */}
                   <div
-                    className="shrink-0 select-none border-2 border-[#B91C1C]/75 p-1 text-center font-serif text-[10px] leading-[1.15] text-[#B91C1C]/85"
+                    className="shrink-0 select-none border-2 border-[#B91C1C]/75 p-0.5 font-serif text-[10px] font-semibold leading-none text-[#B91C1C]/85"
                     aria-label="株式会社グリーンテック 社印"
                   >
-                    <div className="border border-[#B91C1C]/50 px-1.5 py-1.5 tracking-widest">
-                      <div>株・社</div>
-                      <div>グリ印</div>
-                      <div>ーンテ</div>
-                      <div>ック</div>
+                    <div
+                      className="flex h-[58px] w-[58px] flex-col items-center justify-center gap-1 border border-[#B91C1C]/50 px-1 py-1 tracking-[0.06em]"
+                      style={{ writingMode: 'vertical-rl', textOrientation: 'upright' }}
+                    >
+                      <span>株式会社</span>
+                      <span>グリーン</span>
+                      <span>テック印</span>
                     </div>
                   </div>
                 </div>
